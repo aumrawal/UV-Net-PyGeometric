@@ -1,0 +1,19 @@
+# CPU environment for the Hugging Face Space (Linux). pythonocc-core only installs from conda-forge.
+name: base
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pythonocc-core=7.7.2
+  - pytorch=2.*=cpu*
+  - numpy
+  - scipy
+  - tqdm
+  - networkx
+  - git
+  - pip
+  - pip:
+      - torch_geometric==2.8.0.post1
+      - deprecate
+      - gradio>=4.44
+      - plotly>=5.20
