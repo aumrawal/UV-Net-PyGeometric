@@ -4,6 +4,8 @@ FROM mambaorg/micromamba:1.5.10
 
 COPY --chown=$MAMBA_USER:$MAMBA_USER demo/space/environment.yml /tmp/environment.yml
 RUN micromamba install -y -n base -f /tmp/environment.yml && micromamba clean --all --yes
+# Put the conda env (python, pip, git) on PATH for the steps below and at run time
+ENV PATH=/opt/conda/bin:$PATH
 # occwl is not on PyPI or conda-forge
 RUN /opt/conda/bin/pip install --no-cache-dir --no-deps git+https://github.com/AutodeskAILab/occwl.git
 

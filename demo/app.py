@@ -63,6 +63,10 @@ def _predict(path):
         if "Could not read" in msg:
             raise gr.Error("This doesn't read as a STEP file.")
         raise gr.Error(f"The part couldn't be processed: {msg}")
+    except gr.Error:
+        raise
+    except Exception as e:  # noqa: BLE001 - OCC and occwl raise many kinds of error on unusual geometry
+        raise gr.Error(f"The part couldn't be processed ({type(e).__name__}: {e}).")
     _cache[path] = result
     while len(_cache) > 8:
         _cache.popitem(last=False)
@@ -74,7 +78,8 @@ def _summary(pred):
     for c in sorted(set(pred.pred.tolist()), key=lambda c: -int((pred.pred == c).sum())):
         mask = pred.pred == c
         rows.append([CLASS_NAMES[c], int(mask.sum()), f"{pred.confidence[mask].mean():.0%}"])
-    lines = [f"**{len(pred.faces)} faces**, {len(rows)} feature classes found."]
+    n = len(rows)
+    lines = [f"**{len(pred.faces)} faces**, {n} feature class{'es' if n != 1 else ''} found."]
     low = int((pred.confidence < 0.6).sum())
     if low:
         lines.append(f"{low} face{'s' if low > 1 else ''} below 60% confidence.")
@@ -87,9 +92,10 @@ def analyse(path, mode):
     if not path:
         raise gr.Error("Upload a STEP file or pick a sample first.")
     pred = _predict(path)
+    text, rows = _summary(pred)
     if mode == "Labels in the file" and not pred.has_labels:
         mode = MODES[0]
-    text, rows = _summary(pred)
+        text += " This file has no MFCAD++ face labels, so faces are coloured by prediction."
     return path, figure(pred, mode), text, rows
 
 

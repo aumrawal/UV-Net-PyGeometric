@@ -15,5 +15,5 @@ dependencies:
   - pip:
       - torch_geometric==2.8.0.post1
       - deprecate
-      - gradio>=4.44
-      - plotly>=5.20
+      - gradio==6.33.0
+      - plotly==7.2.0

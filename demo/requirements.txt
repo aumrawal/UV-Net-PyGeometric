@@ -1,2 +1,2 @@
-gradio>=4.44
-plotly>=5.20
+gradio>=6.0,<7
+plotly>=6.0
