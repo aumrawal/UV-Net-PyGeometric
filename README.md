@@ -116,7 +116,7 @@ kaggle/                     script kernels that preprocess and train on Fusion 3
 demo/                       STEP upload demo (Gradio app, CLI, Hugging Face Space files)
 train.py                    training / testing (accuracy, per-class IoU, TensorBoard, checkpoints, resume)
 analysis/                   error analysis of trained runs: confusions, renders of wrong faces, topology probe
-docs/                       results, a write-up of how this port was built, figures (docs/fig/)
+docs/                       results, confusion analysis, a write-up of how this port was built, figures (docs/fig/)
 experiments/                run records: the full MFCAD++ run's setup, per-class results and notes
 ```
 
@@ -321,6 +321,9 @@ This was a single run: Adam, lr 1e-3, batch 64, 100 epochs, no augmentation, on 
 classes are rectangular through slot (IoU 0.887), round (0.932) and blind hole (0.943). Full per-class
 numbers and the training curve are in [`docs/results.md`](docs/results.md). How the port was built, and the
 problems solved along the way, are in [`docs/summary.md`](docs/summary.md).
+
+What the model gets wrong, and why, is in [`docs/confusion-analysis.md`](docs/confusion-analysis.md): the
+confusion matrix, the most confused class pairs, and error rates on features cut by neighbouring features.
 
 ### Fusion 360 Gallery segmentation
 
