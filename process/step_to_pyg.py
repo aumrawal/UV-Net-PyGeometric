@@ -88,7 +88,15 @@ def exact_face_attributes(face):
     return [face.area(), *extent]
 
 
-def build_graph(solid, labels, curv_u, surf_u, surf_v):
+def build_graph(solid, labels, curv_u, surf_u, surf_v, require_labels=True, faces_out=None):
+    """
+    Build the face-adjacency graph of `solid` with UV-grid features.
+
+    require_labels: if False, faces without a label get y = -1 instead of raising (inference on
+        ordinary STEP files, which carry no MFCAD++ labels).
+    faces_out: optional list; if given, the occwl Face of each graph node is appended in node order,
+        so predictions can be mapped back onto the B-rep (used by the demo).
+    """
     graph = face_adjacency(solid)
     if graph is None:
         raise RuntimeError("Non-manifold or open shape")
@@ -106,9 +114,14 @@ def build_graph(solid, labels, curv_u, surf_u, surf_v):
         vis = uvgrid(face, method="visibility_status", num_u=surf_u, num_v=surf_v)
         mask = np.logical_or(vis == 0, vis == 2)  # 0: inside, 1: outside, 2: on boundary
         face_feat.append(np.concatenate((points, normals, mask), axis=-1))
-        if face not in labels:
+        if face in labels:
+            y.append(labels[face])
+        elif require_labels:
             raise RuntimeError(f"Face {n} has no label in STEP file")
-        y.append(labels[face])
+        else:
+            y.append(-1)
+        if faces_out is not None:
+            faces_out.append(face)
     face_feat = np.asarray(face_feat, dtype=np.float32)
 
     src, dst, edge_feat = [], [], []
