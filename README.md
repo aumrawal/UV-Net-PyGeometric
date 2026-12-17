@@ -113,6 +113,7 @@ process/make_toy_dataset.py tiny synthetic MFCAD++-style dataset for a quick smo
 datasets/fusion360.py       Fusion 360 Gallery segmentation: same graph format, 8 modeling-operation classes
 process/fusion360_to_pyg.py Fusion 360 Gallery s2.0.0 (labels in .seg files) -> PyG graphs + split.json
 kaggle/                     script kernels that preprocess and train on Fusion 360 Gallery on a Kaggle GPU
+demo/                       STEP upload demo (Gradio app, CLI, Hugging Face Space files)
 train.py                    training / testing (accuracy, per-class IoU, TensorBoard, checkpoints, resume)
 analysis/                   error analysis of trained runs: confusions, renders of wrong faces, topology probe
 docs/                       results, a write-up of how this port was built, figures (docs/fig/)
@@ -269,6 +270,30 @@ The training kernel reads the first kernel's output, runs `train.py` unchanged, 
 `last.pt`, and keeps the whole run directory (checkpoints, `train.log`, `test_metrics_*.json`, TensorBoard)
 as its output. `--tag <name>` builds the pair under separate slugs, for a re-run that must not replace the
 output of the existing kernels.
+
+## STEP upload demo
+
+`demo/` holds a small web app: upload a single-solid STEP file and every B-rep face is coloured by the
+machining feature UV-Net predicts, with the model's confidence on hover. It needs a trained MFCAD++ checkpoint.
+
+**Locally**, in the `uvnet_pyg` env:
+
+```bash
+pip install -r demo/requirements.txt
+python demo/app.py --checkpoint results/mfcadpp/<timestamp>/best.pt     # then open http://127.0.0.1:7860
+python demo/infer.py part.step --checkpoint results/mfcadpp/<timestamp>/best.pt   # same prediction, as text
+```
+
+**On Hugging Face Spaces**, `demo/space/` has a Docker Space (micromamba, CPU PyTorch, pythonocc from
+conda-forge). With `huggingface_hub` installed and `hf auth login` done, this creates a private Space and uploads
+the code and the checkpoint:
+
+```bash
+python demo/space/push_space.py --space <hf-username>/uvnet-feature-demo --checkpoint results/mfcadpp/<timestamp>/best.pt
+```
+
+Pass `--public` to make it public. STEP files dropped into `demo/samples/` are shown as one-click examples.
+Ordinary STEP files carry no labels, so `process/step_to_pyg.py` now takes `require_labels=False` for inference.
 
 ## Why batch-shape bucketing on Apple GPUs?
 
